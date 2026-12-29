@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti, Rosmery ❤️🌸</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #ff758f;
+            --bg: #fff0f3;
+            --text: #2b2d42;
+            --card: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* PANTALLA INICIAL PARA ARRANCAR LA CANCIÓN */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #ff4d6d 0%, #c9184a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            z-index: 10000;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #start-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #start-overlay h1 {
+            font-size: clamp(2.2rem, 6vw, 3.8rem);
+            margin-bottom: 15px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.25);
+        }
+
+        #start-overlay p {
+            font-size: 1.15rem;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .start-btn {
+            background: white;
+            color: #c9184a;
+            border: none;
+            padding: 18px 38px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            animation: pulse 1.6s infinite;
+            transition: transform 0.2s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.06);
+        }
+
+        /* CONTROLES FLOTANTES DE MÚSICA */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
+            z-index: 9999;
+        }
+
+        /* ENCABEZADO CON FLORES */
+        header {
+            text-align: center;
+            padding: 70px 20px 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .flower-crown {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            letter-spacing: 6px;
+        }
+
+        header h1 {
+            font-size: clamp(2.5rem, 6vw, 4.2rem);
+            color: #c9184a;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.25rem;
+            color: #590d22;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* GALERÍA DE FOTOS */
+        .gallery {
+            max-width: 1100px;
+            margin: 30px auto 80px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .photo-card {
+            background: var(--card);
+            padding: 14px 14px 24px 14px;
+            border-radius: 14px;
+            border: 2px solid #ffccd5;
+            box-shadow: 0 12px 28px rgba(201, 24, 74, 0.15);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card::before {
+            content: '🌸🌹🌺';
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            letter-spacing: 4px;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .photo-card p {
+            font-size: 1rem;
+            color: #590d22;
+            font-weight: 500;
+        }
+
+        /* LLUVIA MASIVA DE CORAZONES Y FLORES */
+        .falling-particle {
+            position: fixed;
+            top: -40px;
+            pointer-events: none;
+            user-select: none;
+            z-index: 5;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0.25;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO LOCAL CON TU ARCHIVO s.mp3 -->
+    <audio id="bg-music" loop>
+        <source src="s.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- PANTALLA DE INICIO -->
+    <div id="start-overlay">
+        <h1>🌹 Tengo algo especial para ti ❤️</h1>
+        <p>Sube el volumen y toca el botón para empezar</p>
+        <button class="start-btn" onclick="iniciarExperiencia()">🎶 Abrir regalo</button>
+    </div>
+
+    <!-- BOTÓN FLOTANTE PAUSAR / REPRODUCIR -->
+    <button class="music-control" id="music-btn" onclick="toggleMusica()">⏸️ Pausar música</button>
+
+    <!-- ENCABEZADO -->
+    <header>
+        <div class="flower-crown">🌹🌸🌺🌷🌻</div>
+        <h1>Te amo mucho, Rosmery ❤️</h1>
+        <p>Cada foto guarda un pedacito de lo feliz que me haces.</p>
+    </header>
+
+    <!-- GALERÍA DE FOTOS CON .JPEG -->
+    <section class="gallery">
+        <div class="photo-card">
+            <img src="foto1.jpeg" alt="Recuerdo 1">
+            <p>Mi sonrisa favorita 🌹</p>
+        </div>
+
+        <div class="photo-card">
+            <img src="foto2.jpeg" alt="Recuerdo 2">
+            <p>Contigo todo florece 🌸</p>
+        </div>
+
+        <div class="photo-card">
+            <img src="foto3.jpeg" alt="Recuerdo 3">
+            <p>Nuestros momentos juntos 💖</p>
+        </div>
+
+        <div class="photo-card">
+            <img src="foto4.jpeg" alt="Recuerdo 4">
+            <p>Te amo hoy y siempre 🌷</p>
+        </div>
+    </section>
+
+    <script>
+        const audio = document.getElementById('bg-music');
+        const overlay = document.getElementById('start-overlay');
+        const musicBtn = document.getElementById('music-btn');
+        
+        const elementos = [
+            '❤️', '💖', '💕', '💗', '💓', '💘', '💝',
+            '🌹', '🌸', '🌺', '🌷', '🌻', '💐', '🌼'
+        ];
+
+        function iniciarExperiencia() {
+            audio.play().catch(() => {
+                musicBtn.innerText = '▶️ Reproducir música';
+            });
+            overlay.classList.add('hidden');
+            
+            for (let i = 0; i < 90; i++) {
+                setTimeout(crearParticula, i * 22);
+            }
+            setInterval(crearParticula, 50);
+        }
+
+        function toggleMusica() {
+            if (audio.paused) {
+                audio.play();
+                musicBtn.innerText = '⏸️ Pausar música';
+            } else {
+                audio.pause();
+                musicBtn.innerText = '▶️ Reproducir música';
+            }
+        }
+
+        function crearParticula() {
+            const item = document.createElement('div');
+            item.classList.add('falling-particle');
+            item.innerText = elementos[Math.floor(Math.random() * elementos.length)];
+            
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.fontSize = (Math.random() * 24 + 14) + 'px';
+            
+            const duracion = Math.random() * 3 + 2.5;
+            item.style.animationDuration = duracion + 's';
+            
+            document.body.appendChild(item);
+
+            setTimeout(() => {
+                item.remove();
+            }, duracion * 1000);
+        }
+    </script>
+
+</body>
+</html>
